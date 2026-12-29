@@ -1,0 +1,18 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "qaeco"
+version = "0.1.0"
+description = "Prototype of a multi-agent quality engineering pipeline with human approval gates"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+dependencies = []
+
+[project.optional-dependencies]
+llm = ["anthropic>=2.25"]
+
+[tool.setuptools]
+packages = ["qaeco", "sampleapp"]

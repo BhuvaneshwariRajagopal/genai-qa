@@ -1,0 +1,5 @@
+[
+  {"id": "DEF-311", "summary": "Upper limit of discount range rejected", "cause": "Comparison used < where <= was required"},
+  {"id": "DEF-287", "summary": "Session locked one attempt late", "cause": "Threshold compared with > instead of >="},
+  {"id": "DEF-260", "summary": "Refund status label missing on screen", "cause": "Missing translation key"}
+]

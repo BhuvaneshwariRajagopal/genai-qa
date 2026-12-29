@@ -1,0 +1,18 @@
+[
+  {"id": "REQ-101", "title": "Refund approval limit",
+   "text": "Refunds from 1 to 500 are approved automatically. Refunds from 501 to 5000 go to manual review. Amounts below 1 or above 5000 are rejected.",
+   "function": "refund_decision", "input": "amount",
+   "bands": [{"from": -100, "to": 0, "outcome": "rejected"}, {"from": 1, "to": 500, "outcome": "auto_approved"},
+             {"from": 501, "to": 5000, "outcome": "manual_review"}, {"from": 5001, "to": 9000, "outcome": "rejected"}]},
+  {"id": "REQ-102", "title": "Bandwidth provisioning range",
+   "text": "An order may request 10 to 1000 Mbps. Requests outside this range are rejected.",
+   "function": "provision_bandwidth", "input": "mbps",
+   "bands": [{"from": 0, "to": 9, "outcome": "rejected"}, {"from": 10, "to": 1000, "outcome": "accepted"},
+             {"from": 1001, "to": 2000, "outcome": "rejected"}]},
+  {"id": "REQ-103", "title": "Account lockout",
+   "text": "An account is locked after 5 or more failed sign-ins.",
+   "function": "login_status", "input": "failed_attempts",
+   "bands": [{"from": 0, "to": 4, "outcome": "active"}, {"from": 5, "to": 20, "outcome": "locked"}]},
+  {"id": "REQ-104", "title": "Portal responsiveness",
+   "text": "The portal should respond quickly and show appropriate errors."}
+]

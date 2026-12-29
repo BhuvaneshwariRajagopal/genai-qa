@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Quality engineering run report</title>
+<style>body{font:15px/1.5 system-ui,sans-serif;margin:2rem auto;max-width:60rem;padding:0 1rem;color:#1b2430}
+.cards{display:flex;flex-wrap:wrap;gap:.75rem}.card{border:1px solid #d5dbe5;border-radius:8px;padding:.75rem 1rem}
+.card b{display:block;font-size:1.6rem}table{border-collapse:collapse;width:100%}td,th{border:1px solid #d5dbe5;padding:.4rem .6rem;text-align:left;vertical-align:top}
+.note{background:#fff5da;border:1px solid #e8c766;border-radius:8px;padding:.75rem 1rem}</style></head><body>
+<h1>Quality engineering run report</h1>
+<p class="note">Prototype on synthetic data. The sample application contains deliberate defects. These are not production results.</p>
+<div class="cards"><div class="card">Tests executed<b>27</b></div><div class="card">Failed<b>2</b></div><div class="card">Pass rate<b>93%</b></div><div class="card">Requirement coverage<b>75%</b></div><div class="card">Defect clusters<b>2</b></div></div>
+<h2>Defects and likely causes</h2><table><tr><th>Function</th><th>Category</th><th>Severity</th><th>Failed cases</th><th>Hypotheses [evidence]</th><th>Status</th></tr><tr><td>provision_bandwidth</td><td>Boundary</td><td>High</td><td>1</td><td>Off-by-one comparison at mbps=1000 (expected accepted, got rejected) [TC-REQ-102-1000] | Recent change: Refactor range validation for bandwidth orders [a41c9e2] | Similar past defect: Comparison used &lt; where &lt;= was required [DEF-311]</td><td>awaiting engineer confirmation</td></tr><tr><td>login_status</td><td>Boundary</td><td>High</td><td>1</td><td>Off-by-one comparison at failed_attempts=5 (expected locked, got active) [TC-REQ-103-5] | Recent change: Change lockout threshold comparison [7b02d5f] | Similar past defect: Threshold compared with &gt; instead of &gt;= [DEF-287]</td><td>awaiting engineer confirmation</td></tr></table>
+<h2>Traceability</h2><table><tr><th>Requirement</th><th>Title</th><th>Approved cases</th><th>Status</th></tr><tr><td>REQ-101</td><td>Refund approval limit</td><td>12</td><td>Covered</td></tr><tr><td>REQ-102</td><td>Bandwidth provisioning range</td><td>9</td><td>Covered</td></tr><tr><td>REQ-103</td><td>Account lockout</td><td>6</td><td>Covered</td></tr><tr><td>REQ-104</td><td>Portal responsiveness</td><td>0</td><td>Gap</td></tr></table>
+<h2>Open requirement questions</h2><table><tr><th>Requirement</th><th>Question</th></tr><tr><td>REQ-104</td><td>&#x27;quickly&#x27; is not measurable. What value or behavior is expected?</td></tr><tr><td>REQ-104</td><td>&#x27;appropriate&#x27; is not measurable. What value or behavior is expected?</td></tr><tr><td>REQ-104</td><td>No testable rule is stated. Which inputs produce which outcomes?</td></tr></table>
+<h2>Drafts rejected by the Validation Agent</h2><table><tr><th>Requirement</th><th>Input</th><th>Reason</th></tr><tr><td>None</td></tr></table>
+<h2>Model cost</h2><p>Offline run: no model calls, no model cost.</p>
+</body></html>
