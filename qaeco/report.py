@@ -27,6 +27,7 @@ def render(r: dict) -> str:
 .note{{background:#fff5da;border:1px solid #e8c766;border-radius:8px;padding:.75rem 1rem}}</style></head><body>
 <h1>Quality engineering run report</h1>
 <p class="note">Prototype on synthetic data. The sample application contains deliberate defects. These are not production results.</p>
+<p>Requirements from: {escape(r["source"])}</p>
 <div class="cards">{"".join(f'<div class="card">{escape(k)}<b>{escape(str(v))}</b></div>' for k, v in cards)}</div>
 <h2>Defects and likely causes</h2>{_table(["Function", "Category", "Severity", "Failed cases", "Hypotheses [evidence]", "Status"], defects)}
 <h2>Traceability</h2>{_table(["Requirement", "Title", "Approved cases", "Status"], [list(c.values()) for c in r["coverage"]])}

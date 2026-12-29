@@ -1,0 +1,224 @@
+{
+  "isLast": true,
+  "issues": [
+    {
+      "key": "QA-101",
+      "fields": {
+        "summary": "Refund approval limit",
+        "description": {
+          "type": "doc",
+          "version": 1,
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "As a support agent I want refunds routed by amount."
+                }
+              ]
+            },
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Function: refund_decision"
+                }
+              ]
+            },
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Input: amount"
+                }
+              ]
+            },
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Rule: -100 to 0 => rejected"
+                }
+              ]
+            },
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Rule: 1 to 500 => auto_approved"
+                }
+              ]
+            },
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Rule: 501 to 5000 => manual_review"
+                }
+              ]
+            },
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Rule: 5001 to 9000 => rejected"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "key": "QA-102",
+      "fields": {
+        "summary": "Bandwidth provisioning range",
+        "description": {
+          "type": "doc",
+          "version": 1,
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "An order may request 10 to 1000 Mbps."
+                }
+              ]
+            },
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Function: provision_bandwidth"
+                }
+              ]
+            },
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Input: mbps"
+                }
+              ]
+            },
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Rule: 0 to 9 => rejected"
+                }
+              ]
+            },
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Rule: 10 to 1000 => accepted"
+                }
+              ]
+            },
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Rule: 1001 to 2000 => rejected"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "key": "QA-103",
+      "fields": {
+        "summary": "Account lockout",
+        "description": {
+          "type": "doc",
+          "version": 1,
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "An account is locked after 5 or more failed sign-ins."
+                }
+              ]
+            },
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Function: login_status"
+                }
+              ]
+            },
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Input: failed_attempts"
+                }
+              ]
+            },
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Rule: 0 to 4 => active"
+                }
+              ]
+            },
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Rule: 5 to 20 => locked"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "key": "QA-104",
+      "fields": {
+        "summary": "Portal responsiveness",
+        "description": {
+          "type": "doc",
+          "version": 1,
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "The portal should respond quickly and show appropriate errors."
+                }
+              ]
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

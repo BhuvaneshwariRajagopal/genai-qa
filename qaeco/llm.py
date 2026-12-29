@@ -20,7 +20,8 @@ def _schema(key: str, props: dict) -> dict:
 def _ask(system: str, facts: dict, schema: dict, usage: list, client=None) -> dict:
     if client is None:
         import anthropic  # imported lazily so the rest works offline
-        client = anthropic.Anthropic()
+        workspace = os.environ.get("ANTHROPIC_WORKSPACE_ID")  # needed for keys not tied to a workspace
+        client = anthropic.Anthropic(default_headers={"anthropic-workspace-id": workspace} if workspace else None)
     msg = client.beta.messages.create(
         model=MODEL,
         max_tokens=16000,

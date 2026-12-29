@@ -27,10 +27,11 @@ def save(path: Path, obj) -> None:
     path.write_text(json.dumps(obj, indent=2), encoding="utf-8")
 
 
-def design(out: Path, use_llm: bool = False, client=None) -> dict:
+def design(out: Path, use_llm: bool = False, client=None, reqs: list | None = None, source: str = "sample data") -> dict:
     """Requirement -> Test Design -> Validation. Ends at the first human gate."""
     cases, rejected, analysis, usage = [], [], [], []
-    for req in load("requirements.json"):
+    reqs = load("requirements.json") if reqs is None else reqs
+    for req in reqs:
         found = agents.requirement_agent(req)
         analysis.append(found)
         if not found["testable"]:
@@ -45,9 +46,9 @@ def design(out: Path, use_llm: bool = False, client=None) -> dict:
         passed, failed = agents.validation_agent(req, drafted if drafted is not None else agents.test_design_agent(req))
         cases += passed
         rejected += failed
-    state = {"analysis": analysis, "cases": cases, "rejected": rejected, "usage": usage}
+    state = {"source": source, "requirements": reqs, "analysis": analysis, "cases": cases, "rejected": rejected, "usage": usage}
     save(out / "state.json", state)
-    audit(out, "designed", cases=len(cases), rejected=len(rejected), llm_calls=len(usage))
+    audit(out, "designed", source=source, requirements=[r["id"] for r in reqs], cases=len(cases), rejected=len(rejected), llm_calls=len(usage))
     return state
 
 
@@ -78,7 +79,7 @@ def execute(out: Path, use_llm: bool = False, client=None) -> dict:
     """Coverage -> Automation -> run -> Defect -> RCA -> Reporting. Only approved cases are used."""
     import sampleapp
     state = json.loads((out / "state.json").read_text(encoding="utf-8"))
-    reqs, commits, history = load("requirements.json"), load("commits.json"), load("defect_history.json")
+    reqs, commits, history = state["requirements"], load("commits.json"), load("defect_history.json")
     by_id = {r["id"]: r for r in reqs}
     approved = [c for c in state["cases"] if c["status"] == "approved"]
     if not approved:
@@ -111,7 +112,7 @@ def execute(out: Path, use_llm: bool = False, client=None) -> dict:
 
     coverage = agents.coverage_agent(reqs, state["cases"])
     summary = agents.reporting_agent(coverage, len(approved), len(failures), defects)
-    result = {"summary": summary, "coverage": coverage, "defects": defects, "analysis": state["analysis"],
+    result = {"source": state["source"], "summary": summary, "coverage": coverage, "defects": defects, "analysis": state["analysis"],
               "rejected": state["rejected"], "usage": state["usage"]}
     save(out / "state.json", state)
     save(out / "result.json", result)

@@ -2,7 +2,7 @@
 
 **Technical design (reference architecture)**
 
-> This is a proposed design. Only a small prototype on synthetic data exists in this repository (see the README). Capacity figures are a simulated scenario, percentages are pilot targets, and there are no validated production results.
+> This is a proposed design. Only a small prototype exists in this repository; section 3.1 describes what it does today. Capacity figures are a simulated scenario, percentages are pilot targets, and there are no validated production results.
 
 ## 1. Business case
 
@@ -21,7 +21,7 @@ The released figure must be **net of the time engineers spend reviewing AI outpu
 
 ## 2. Scope
 
-**In scope:** requirement analysis, test design, traceability, script drafting, defect classification, root-cause analysis, execution reporting, output validation.
+**In scope:** story drafting, requirement analysis, test design, traceability, script drafting, defect classification, root-cause analysis, execution reporting, output validation.
 
 **Out of scope:** automatic merge of generated code, automatic release decisions, automatic closure of defects. Existing quality gates do not change.
 
@@ -31,13 +31,56 @@ The released figure must be **net of the time engineers spend reviewing AI outpu
 |---|---|
 | User interaction | QA Portal, Jira, Confluence, Executive Dashboard |
 | AI orchestration | QA Orchestrator, agent coordination, human approval |
-| Agents | Requirement, Test Design, Coverage, Automation, Defect, RCA, Reporting, Validation |
+| Agents | Story, Requirement, Test Design, Coverage, Automation, Defect, RCA, Reporting, Validation |
 | Enterprise AI intelligence | LLMs, RAG, embeddings, vector database, enterprise knowledge base |
 | Engineering execution | Playwright, Selenium, API testing, Jenkins, GitLab CI/CD |
 | Governance, security, observability (all layers) | RBAC, audit logs, model monitoring, cost tracking, human review |
 
+### 3.1 As built (prototype)
+
+A command-line Python program. It reads Jira Cloud and calls the Claude API; everything else is local files and a local demo app.
+
+```mermaid
+flowchart LR
+    J[(Jira Cloud)]
+    subgraph Rules["Rule pipeline: design, approve, execute"]
+        R[Function and Rule lines] --> D[Test design and validation] --> A{{QA approval}} --> X[Automation and run] --> C[Defect, RCA, report]
+    end
+    subgraph Text["Acceptance criteria: scenarios"]
+        S[Claude drafts manual cases] --> V[Quote check] --> CSV[CSV for review]
+    end
+    subgraph New["Story agent: story, story-create"]
+        I[One-sentence need] --> M[Claude drafts story] --> H{{Named approval}}
+    end
+    subgraph App["Demo app API tests: apptest-design, apptest-run"]
+        P[Claude turns scenarios into steps] --> Q{{Named approval}} --> T[Run steps] --> U[Pass or fail report]
+    end
+    CSV -->|KAN-1 and KAN-3 cases, from scenarios.json| P
+    T <-->|HTTP on this machine| W[(demoapp)]
+    J -->|read| R
+    J -->|read| S
+    J -->|read feature| M
+    H -->|create Story and link| J
+```
+
+| Path | Command | Model use | Check in code | Human gate | Output |
+|---|---|---|---|---|---|
+| Rule pipeline | `design`, `approve`, `execute` | None by default; optional with `--llm` | Case must match the requirement's rule | QA approval before anything runs | `out/report.html` |
+| Acceptance criteria | `scenarios` | One call per story | Case must quote the story and have steps and an expected result | Review of the CSV (not enforced by the program) | `out/scenarios.csv`, `out/scenarios.json` (with open questions) |
+| Demo app API tests | `apptest-design`, then `apptest-run` | One call per design | Only known actions and status codes; the model returns data, not code | `apptest-run --reviewer` | `out/apptest_report.html` |
+| Story agent | `story`, then `story-create` | One call per draft | Summary and at least one criterion; a draft is created only once | `story-create --reviewer`; the draft can be edited first | A Jira Story, linked "Relates" to its feature |
+
+- **Demo app API tests:** `apptest-design` turns KAN-1 and KAN-3 scenarios into steps (data, not code); `apptest-run --reviewer` runs them against the local `demoapp`. It checks status codes only and has no defect clustering or root-cause step.
+- **Modules:** `jira.py` (REST client), `scenarios.py`, `stories.py`, `apptests.py`, `llm.py` (model calls), `orchestrator.py`, `agents.py`, `report.py`.
+- **Model:** `claude-opus-5-6` for every call, overridable with `QAECO_MODEL`. The models in section 5 are proposals for the target design.
+- **Configuration:** environment variables, or a `.env` file that Git ignores. Variables already set in the terminal take precedence.
+- **Writes to Jira:** only `story-create`. It does not write test cases, results or defects back.
+- **Audit:** `out/audit.jsonl` records designs, approvals, runs, scenario drafts and created stories. The reviewer name is typed in, not authenticated.
+- **Not yet built:** authentication and roles, redaction of story text before it is sent to the model, retrieval, CI triggers, and execution of the drafted manual cases.
+
 ### Flow
 
+0. Optional: a developer or QA engineer describes a need; the Story Agent drafts a story → **named approval** → created in Jira.
 1. A story or BRD reaches the orchestrator from a Jira or Confluence webhook, or from the QA Portal.
 2. Requirement Agent → Test Design Agent → Validation Agent → **QA approval** → published to Xray or Zephyr.
 3. Coverage Agent maps approved cases to requirements and lists gaps.
@@ -49,7 +92,7 @@ The released figure must be **net of the time engineers spend reviewing AI outpu
 
 The orchestrator is **ordinary code, not a model**. It is a durable workflow (for example Temporal, or a queue with a state table) that owns sequencing, retries, approval states and the audit record. The order of steps is known in advance, so code gives predictable, testable and auditable behavior. A small model is used only to route free-text requests from the portal.
 
-Two agents need open-ended tool use: Automation (read the repository, write, run, fix) and RCA (search logs, commits and past defects). Each runs as a bounded loop with a step limit, a token budget and a sandbox with no production access. The other six are single model calls with structured output.
+Two agents need open-ended tool use: Automation (read the repository, write, run, fix) and RCA (search logs, commits and past defects). Each runs as a bounded loop with a step limit, a token budget and a sandbox with no production access. The other seven are single model calls with structured output.
 
 **Hosting choice for the two loops:** a self-hosted loop on the Claude API keeps code and logs inside the enterprise boundary and is the default here. Claude Managed Agents (beta) removes the hosting work, but keeps session history until deleted and is not eligible for Zero Data Retention, so it needs a security decision first.
 
@@ -57,6 +100,7 @@ Two agents need open-ended tool use: Automation (read the repository, write, run
 
 | Agent | Input | Output | Model | Human gate | Quality measure |
 |---|---|---|---|---|---|
+| Story | One-sentence need, parent feature | Developer or QA story with acceptance criteria and questions | Claude Sonnet 5.6 | Requester approves before it is created | Drafts created without major edit |
 | Requirement | BRD, user story | Testable conditions, ambiguities, questions | Claude Sonnet 5.6 | BA or QA answers questions | Ambiguities confirmed useful |
 | Test Design | Conditions, domain context | Scenarios and cases, each linked to a requirement | Claude Sonnet 5.6 | QA lead approves | Acceptance rate without major edit |
 | Coverage | Requirements, cases, run history | Traceability matrix, gap list | Claude Sonnet 5.6; matrix built in code | QA lead reviews gaps | Missed gaps against expert sample |
@@ -93,7 +137,7 @@ pgvector is enough for the pilot. Move to OpenSearch or a dedicated store if sca
 
 | System | Direction | Access |
 |---|---|---|
-| Jira, Xray or Zephyr | Read stories; write approved cases and defect links | Service account, limited to pilot projects |
+| Jira, Xray or Zephyr | Read stories; create approved stories; write approved cases and defect links | Service account, limited to pilot projects |
 | Confluence | Read | Space allow-list |
 | Git (GitLab) | Read; push to branches only | No push to protected branches |
 | Jenkins, GitLab CI/CD | Trigger test jobs; read results | No deploy permission |
@@ -128,6 +172,8 @@ Volumes are assumptions, to be replaced with pilot data. Prices are Claude API l
 | Validation | 3,300 | 15 / 1 | 132 |
 | Request routing (Haiku) | 5,000 | 4 / 0.3 | 3 |
 | **Total** | | | **about 1,250** |
+
+The table does not include the Story Agent, whose volume is unknown.
 
 That is about **USD 15,000 a year** before retries, evaluation runs or discounts. It excludes embeddings, vector database, hosting and support. Real agent loops can use several times more tokens than assumed, so set per-task token budgets and monthly alerts per project.
 

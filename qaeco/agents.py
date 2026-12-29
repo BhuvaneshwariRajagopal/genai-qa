@@ -13,6 +13,7 @@ def requirement_agent(req: dict) -> dict:
     """Find testable rules and ambiguities."""
     vague = [w for w in VAGUE if re.search(rf"\b{re.escape(w)}\b", req["text"], re.I)]
     questions = [f"'{w}' is not measurable. What value or behavior is expected?" for w in vague]
+    questions += req.get("problems", [])
     testable = bool(req.get("bands") and req.get("function") and req.get("input"))
     if not testable:
         questions.append("No testable rule is stated. Which inputs produce which outcomes?")

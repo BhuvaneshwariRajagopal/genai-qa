@@ -15,4 +15,4 @@ dependencies = []
 llm = ["anthropic>=2.25"]
 
 [tool.setuptools]
-packages = ["qaeco", "sampleapp"]
+packages = ["qaeco", "sampleapp", "demoapp"]
